@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="BlogSite.API/BlogSite.API.csproj" />
+  <Project Path="BlogSite.Gateway/BlogSite.Gateway.csproj" />
+  <Project Path="BlogSite.API.Tests/BlogSite.API.Tests.csproj" />
+</Solution>

@@ -1,0 +1,58 @@
+<div class="login-shell">
+  <header class="site-header">
+    <a class="brand" routerLink="/" aria-label="BlogSite home">BlogSite</a>
+    <nav class="header-actions" aria-label="Account">
+      <span class="button button-login" aria-current="page">Login</span>
+      <a class="button button-register" routerLink="/register">Register</a>
+    </nav>
+  </header>
+
+  <main class="login-main">
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="card-heading">
+        <h1 id="login-title">Welcome Back</h1>
+        <p>Sign in to continue your blogging journey</p>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="form-message" role="alert">{{ errorMessage() }}</div>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
+          @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+            <small class="field-error">Enter a valid email address ending in .com.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <span class="password-wrap">
+            <input [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Enter your password" />
+            <button class="visibility-toggle" type="button" (click)="togglePasswordVisibility()" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showPassword()">
+              @if (showPassword()) {
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A10.7 10.7 0 0112 5c5.2 0 8.6 5.3 9 7-.2.9-1 2.1-2.2 3.2M6.2 6.2C3.9 7.7 2.4 10.3 2 12c.4 1.7 3.8 7 10 7 1.1 0 2.1-.2 3-.5" /></svg>
+              } @else {
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+              }
+            </button>
+          </span>
+          @if (loginForm.controls.password.touched && loginForm.controls.password.hasError('required')) {
+            <small class="field-error">Password is required.</small>
+          }
+        </label>
+
+        <button class="submit-button" type="submit" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'SIGNING IN…' : 'SIGN IN' }}
+        </button>
+      </form>
+
+      <div class="card-links">
+        <p>Don't have an account? <a routerLink="/register">Create Account</a></p>
+        <span class="forgot-password">Forgot Password?</span>
+      </div>
+    </section>
+  </main>
+</div>

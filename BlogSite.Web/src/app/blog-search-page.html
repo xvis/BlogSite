@@ -1,0 +1,112 @@
+<div class="site-shell">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Inkspace home">
+      <span class="brand-mark" aria-hidden="true">i</span>
+      <span>inkspace</span>
+    </a>
+    <span class="topbar-note">A quieter corner of the internet</span>
+    <a class="topbar-link" href="#discover">Discover stories <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow"><span class="eyebrow-line"></span> THE BLOG COMMUNITY</p>
+      <h1 id="page-title">Ideas worth<br /><em>spending time with.</em></h1>
+      <p class="intro-copy">Thoughtful perspectives from people who care about their craft. Find your next read.</p>
+    </section>
+
+    <section class="search-panel" id="discover" aria-labelledby="search-title">
+      <div class="search-heading">
+        <div>
+          <p class="eyebrow">FIND YOUR NEXT READ</p>
+          <h2 id="search-title">Explore the collection</h2>
+        </div>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+      </div>
+
+      <form [formGroup]="searchForm" (ngSubmit)="search()" novalidate>
+        <div class="form-grid">
+          <label class="field category-field">
+            <span class="field-label">Category</span>
+            <span class="input-wrap">
+              <span class="input-icon" aria-hidden="true">⌕</span>
+              <input type="text" formControlName="category" placeholder="e.g. Development and Architecture" autocomplete="off" aria-describedby="category-error" />
+            </span>
+            @if (searchForm.controls.category.touched && searchForm.controls.category.invalid) {
+              <span class="field-error" id="category-error">Enter a category to search.</span>
+            }
+          </label>
+
+          <label class="field">
+            <span class="field-label">From</span>
+            <input type="date" formControlName="from" aria-label="Start date" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">To</span>
+            <input type="date" formControlName="to" aria-label="End date" />
+            @if (searchForm.controls.to.hasError('dateRange')) {
+              <span class="field-error">End date must be on or after start date.</span>
+            }
+          </label>
+
+          <button class="search-button" type="submit" [disabled]="isLoading()">
+            @if (isLoading()) {
+              <span class="spinner" aria-hidden="true"></span> Searching
+            } @else {
+              <span aria-hidden="true">⌕</span> Search blogs
+            }
+          </button>
+        </div>
+        <p class="form-hint">Leave dates blank to browse every post in a category.</p>
+      </form>
+    </section>
+
+    <section class="results" aria-live="polite" [attr.aria-busy]="isLoading()">
+      @if (errorMessage()) {
+        <div class="notice notice-error" role="alert">{{ errorMessage() }}</div>
+      } @else if (hasSearched() && !isLoading() && blogs().length === 0) {
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">✳</span>
+          <h2>No stories found just yet</h2>
+          <p>Try another category or widen your date range.</p>
+        </div>
+      } @else if (blogs().length > 0) {
+        <div class="results-heading">
+          <div>
+            <p class="eyebrow">CURATED FOR YOU</p>
+            <h2>Stories to settle into</h2>
+          </div>
+          <span class="result-count">{{ blogs().length }} {{ blogs().length === 1 ? 'story' : 'stories' }}</span>
+        </div>
+        <div class="blog-grid">
+          @for (blog of blogs(); track blog.id) {
+            <article class="blog-card">
+              <div class="card-meta">
+                <span class="category-pill">{{ blog.category }}</span>
+                <time>{{ blog.createdAt | date: 'mediumDate' }}</time>
+              </div>
+              <h3>{{ blog.title }}</h3>
+              <p class="article-preview">{{ blog.article }}</p>
+              <div class="card-footer">
+                <span class="author-avatar" aria-hidden="true">{{ blog.authorName.charAt(0).toUpperCase() }}</span>
+                <span class="author-name">{{ blog.authorName }}</span>
+                <span class="read-mark" aria-hidden="true">↗</span>
+              </div>
+            </article>
+          }
+        </div>
+      } @else if (!hasSearched()) {
+        <div class="prompt-state">
+          <span class="prompt-mark" aria-hidden="true">✳</span>
+          <p>Start with a category. Your next favorite idea might be one search away.</p>
+        </div>
+      }
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>inkspace <span aria-hidden="true">·</span> Stories made to be shared</span>
+    <span>Read slowly. Think deeply.</span>
+  </footer>
+</div>

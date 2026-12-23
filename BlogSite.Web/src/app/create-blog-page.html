@@ -1,0 +1,41 @@
+<div class="create-shell">
+  <header class="create-header">
+    <a class="brand" routerLink="/">BlogSite</a>
+    <a class="back-link" routerLink="/my-blogs">My Blogs</a>
+  </header>
+  <main class="create-main">
+    <section class="create-card" aria-labelledby="create-title">
+      <h1 id="create-title">Create New Blog</h1>
+      <p class="subtitle">Share your ideas with the BlogSite community.</p>
+
+      @if (errorMessage()) {
+        <div class="error-message" role="alert">{{ errorMessage() }}</div>
+      }
+
+      <form [formGroup]="createForm" (ngSubmit)="submit()" novalidate>
+        <label class="field">
+          <span>Blog Title</span>
+          <input type="text" formControlName="title" maxlength="200" placeholder="Enter a title (20–200 characters)" />
+          @if (createForm.controls.title.touched && createForm.controls.title.invalid) {
+            <small class="field-error">Title must be between 20 and 200 characters.</small>
+          }
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <input type="text" formControlName="category" maxlength="100" placeholder="Enter a category (20–100 characters)" />
+          @if (createForm.controls.category.touched && createForm.controls.category.invalid) {
+            <small class="field-error">Category must be between 20 and 100 characters.</small>
+          }
+        </label>
+        <label class="field">
+          <span>Article</span>
+          <textarea formControlName="article" rows="12" placeholder="Write your article (at least 1,000 words)" (input)="updateWordCount($any($event.target).value)"></textarea>
+          <small class="word-count" [class.word-count-short]="wordCount() < 1000">{{ wordCount() }} / 1,000 words minimum</small>
+        </label>
+        <button class="publish-button" type="submit" [disabled]="isSubmitting() || wordCount() < 1000">
+          {{ isSubmitting() ? 'PUBLISHING…' : 'PUBLISH BLOG' }}
+        </button>
+      </form>
+    </section>
+  </main>
+</div>

@@ -1,0 +1,50 @@
+<div class="dashboard-shell">
+  <header class="dashboard-header">
+    <a class="brand" routerLink="/" aria-label="BlogSite home">BlogSite</a>
+    <nav class="header-actions" aria-label="Blog actions">
+      <a class="button my-blogs-button" routerLink="/my-blogs" aria-current="page">My Blogs</a>
+      <button class="button logout-button" type="button" (click)="logout()">Logout</button>
+    </nav>
+  </header>
+
+  <main class="dashboard-main">
+    <section class="page-heading" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">My Blogs</h1>
+        <p>Manage and view all your published articles</p>
+      </div>
+      <a class="button create-button" routerLink="/create-blog"><span aria-hidden="true">＋</span> Create New Blog</a>
+    </section>
+
+    @if (errorMessage()) {
+      <div class="notice" role="alert">{{ errorMessage() }}</div>
+    }
+
+    @if (isLoading()) {
+      <div class="loading-state" role="status">Loading your blogs…</div>
+    } @else if (blogs().length === 0) {
+      <section class="empty-state" aria-labelledby="empty-title">
+        <span class="empty-illustration" aria-hidden="true">📝</span>
+        <h2 id="empty-title">No Blogs Yet</h2>
+        <p>Start sharing your thoughts and ideas with the world!</p>
+        <a class="button first-blog-button" routerLink="/create-blog">Create Your First Blog</a>
+      </section>
+    } @else {
+      <section class="blog-grid" aria-label="Your published blogs">
+        @for (blog of blogs(); track blog.id) {
+          <article class="blog-card">
+            <div class="card-meta">
+              <span class="category">{{ blog.category }}</span>
+              <time>{{ blog.createdAt | date: 'mediumDate' }}</time>
+            </div>
+            <h2>{{ blog.title }}</h2>
+            <p class="article-preview">{{ blog.article }}</p>
+            <button class="delete-button" type="button" [disabled]="deletingTitle() === blog.title" (click)="deleteBlog(blog)">
+              {{ deletingTitle() === blog.title ? 'Deleting…' : 'Delete' }}
+            </button>
+          </article>
+        }
+      </section>
+    }
+  </main>
+</div>

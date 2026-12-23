@@ -1,0 +1,29 @@
+:host { display: block; min-height: 100vh; color: #263445; font-family: Arial, Helvetica, sans-serif; -webkit-font-smoothing: antialiased; }
+
+$navy: #17243b;
+$purple: #6254ed;
+
+.create-shell { min-height: 100vh; background: #f5f6fa; }
+.create-header { display: flex; min-height: 58px; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 8vw, 108px); background: $navy; color: #fff; }
+.brand { color: inherit; font-size: 19px; font-weight: 700; text-decoration: none; }
+.back-link { color: #e4e9f1; font-size: 13px; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+.create-main { display: flex; justify-content: center; padding: 34px 18px 60px; }
+.create-card { box-sizing: border-box; width: min(100%, 680px); padding: 28px; border: 1px solid #e5e9ef; border-radius: 9px; background: #fff; box-shadow: 0 8px 26px rgba(25, 40, 61, 0.06); }
+.create-card h1 { margin: 0 0 6px; color: #253247; font-size: 25px; }
+.subtitle { margin: 0 0 22px; color: #788493; font-size: 13px; }
+form { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field > span { color: #344154; font-size: 12px; font-weight: 700; }
+.field input, .field textarea { box-sizing: border-box; width: 100%; padding: 11px 12px; border: 1px solid #dfe4ea; border-radius: 6px; outline: none; background: #fbfcfd; color: #273549; font: inherit; font-size: 13px; resize: vertical; }
+.field input { height: 41px; }
+.field input:focus, .field textarea:focus { border-color: #7266ec; box-shadow: 0 0 0 3px rgba(98, 84, 237, 0.12); }
+.field input::placeholder, .field textarea::placeholder { color: #a0a8b3; }
+.field-error, .word-count { font-size: 11px; }
+.field-error, .word-count-short { color: #bd3f4b; }
+.word-count { align-self: flex-end; color: #7a8694; }
+.publish-button { min-height: 42px; border: 0; border-radius: 6px; background: linear-gradient(100deg, #6558ed, #553be2); color: #fff; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+.publish-button:disabled { cursor: not-allowed; opacity: 0.6; }
+.error-message { margin-bottom: 16px; padding: 11px 13px; border-radius: 5px; background: #fff0f0; color: #a62f3c; font-size: 12px; }
+
+@media (max-width: 520px) { .create-header { min-height: 56px; padding-inline: 16px; } .create-main { padding-top: 20px; } .create-card { padding: 22px 18px; } }

@@ -1,0 +1,88 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #263445;
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+$navy: #17243b;
+$purple: #6254ed;
+
+.dashboard-shell { min-height: 100vh; background: #f5f6fa; }
+.dashboard-header {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(20px, 8vw, 108px);
+  background: $navy;
+  color: #fff;
+}
+.brand { color: inherit; font-size: 19px; font-weight: 700; text-decoration: none; }
+.header-actions { display: flex; align-items: center; gap: 9px; }
+.button {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 5px;
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: filter 150ms ease, transform 150ms ease;
+}
+.button:hover { filter: brightness(0.94); transform: translateY(-1px); }
+.my-blogs-button { background: #9148e8; }
+.logout-button { background: #ed3449; }
+
+.dashboard-main { width: min(1050px, calc(100% - 48px)); margin: 0 auto; padding: 31px 0 70px; }
+.page-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.page-heading h1 { margin: 0 0 5px; color: #253247; font-size: 30px; letter-spacing: -0.5px; }
+.page-heading p { margin: 0; color: #788493; font-size: 13px; }
+.create-button,
+.first-blog-button { background: linear-gradient(100deg, #6558ed, #553be2); box-shadow: 0 5px 12px rgba(89, 72, 224, 0.18); }
+.create-button { min-height: 37px; padding-inline: 16px; }
+.create-button span { font-size: 17px; line-height: 0; }
+
+.empty-state {
+  display: flex;
+  min-height: 440px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  text-align: center;
+}
+.empty-illustration { margin-bottom: 12px; font-size: 61px; line-height: 1; filter: saturate(0.85); }
+.empty-state h2 { margin: 0 0 8px; color: #253247; font-size: 23px; }
+.empty-state p { margin: 0 0 23px; color: #828d9b; font-size: 13px; }
+.first-blog-button { min-height: 39px; padding-inline: 21px; }
+.loading-state { display: grid; min-height: 400px; place-items: center; color: #788493; font-size: 14px; }
+.notice { margin-top: 20px; padding: 12px 14px; border-radius: 6px; background: #fff0f0; color: #a62f3c; font-size: 13px; }
+
+.blog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; margin-top: 31px; }
+.blog-card { display: flex; min-width: 0; flex-direction: column; padding: 20px; border: 1px solid #e5e9ef; border-radius: 8px; background: #fff; box-shadow: 0 4px 14px rgba(25, 40, 61, 0.04); }
+.card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.category { overflow: hidden; max-width: 70%; padding: 5px 8px; border-radius: 20px; background: #f0efff; color: #5a4bd9; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.card-meta time { color: #8b95a1; font-size: 11px; white-space: nowrap; }
+.blog-card h2 { margin: 15px 0 9px; color: #253247; font-size: 19px; line-height: 1.35; }
+.article-preview { display: -webkit-box; overflow: hidden; margin: 0 0 17px; color: #6f7a89; font-size: 12px; line-height: 1.65; line-clamp: 4; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.delete-button { align-self: flex-end; padding: 7px 11px; border: 1px solid #f0cdd1; border-radius: 5px; background: #fff; color: #cf3546; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; }
+.delete-button:disabled { cursor: wait; opacity: 0.6; }
+
+@media (max-width: 650px) {
+  .dashboard-header { min-height: 56px; padding-inline: 16px; }
+  .dashboard-main { width: calc(100% - 32px); padding-top: 25px; }
+  .page-heading { align-items: flex-start; }
+  .page-heading h1 { font-size: 26px; }
+  .create-button { padding-inline: 11px; font-size: 11px; white-space: nowrap; }
+  .empty-state { min-height: 390px; }
+  .blog-grid { grid-template-columns: 1fr; }
+}

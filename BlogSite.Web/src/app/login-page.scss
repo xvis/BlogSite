@@ -1,0 +1,137 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #263445;
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+$navy: #17243b;
+$blue: #0876e8;
+
+.login-shell {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  background: linear-gradient(115deg, #0879ed 0%, #1262d4 100%);
+}
+
+.site-header {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(20px, 8vw, 108px);
+  background: $navy;
+  color: #fff;
+}
+
+.brand { color: inherit; font-size: 19px; font-weight: 700; text-decoration: none; }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 12px;
+  text-decoration: none;
+}
+.button-login { background: #1682e8; color: #fff; }
+.button-register { background: #00a879; color: #fff; }
+
+.login-main {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 34px 20px;
+}
+
+.login-card {
+  box-sizing: border-box;
+  width: min(100%, 394px);
+  padding: 31px 32px 27px;
+  border: 1px solid rgba(29, 47, 68, 0.1);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(13, 35, 75, 0.2);
+}
+
+.card-heading { margin-bottom: 26px; text-align: center; }
+.card-heading h1 { margin: 0 0 6px; color: #253247; font-size: 24px; font-weight: 700; }
+.card-heading p { margin: 0; color: #7d8794; font-size: 13px; }
+
+form { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field > span:first-child { color: #344154; font-size: 12px; font-weight: 700; }
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #dfe4ea;
+  border-radius: 6px;
+  outline: none;
+  background: #f9fafc;
+  color: #273549;
+  font: inherit;
+  font-size: 12px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.field input::placeholder { color: #a0a8b3; }
+.field input:focus { border-color: #3b8bd4; box-shadow: 0 0 0 3px rgba(59, 139, 212, 0.14); }
+.password-wrap { position: relative; display: block; }
+.password-wrap input { padding-right: 44px; }
+.visibility-toggle {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #7c8795;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.visibility-toggle:hover { background: #eef2f7; }
+.visibility-toggle svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.field-error { color: #bd3f4b; font-size: 10px; }
+
+.submit-button {
+  height: 42px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #087cec, #145bcc);
+  box-shadow: 0 5px 13px rgba(18, 103, 217, 0.23);
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: filter 150ms ease;
+}
+.submit-button:hover:not(:disabled) { filter: brightness(0.94); }
+.submit-button:disabled { cursor: wait; opacity: 0.72; }
+
+.card-links { margin-top: 20px; padding-top: 17px; border-top: 1px solid #edf0f3; text-align: center; }
+.card-links p { margin: 0 0 13px; color: #7b8592; font-size: 11px; }
+.card-links a { color: #2874bd; font-weight: 700; text-decoration: none; }
+.card-links a:hover { text-decoration: underline; }
+.forgot-password { color: #858e99; font-size: 11px; }
+.form-message { margin-bottom: 16px; padding: 10px 12px; border-radius: 5px; background: #fff0f0; color: #a62f3c; font-size: 12px; line-height: 1.45; }
+
+@media (max-width: 480px) {
+  .site-header { min-height: 56px; padding-inline: 16px; }
+  .login-main { padding: 24px 14px; }
+  .login-card { padding: 27px 22px 23px; }
+}
