@@ -93,9 +93,14 @@ namespace BlogSite.Blogs.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.HasKey("Id");
 
                     b.HasIndex("BlogId", "OccurredAt");
+
+                    b.HasIndex("PublishedAt", "Id");
 
                     b.ToTable("BlogChangeEvents", (string)null);
                 });

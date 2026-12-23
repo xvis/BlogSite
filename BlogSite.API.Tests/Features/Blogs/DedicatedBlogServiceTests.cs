@@ -24,7 +24,6 @@ public sealed class DedicatedBlogServiceTests
             .Options;
         await using var db = new BlogsDbContext(options);
         var commands = new BlogCommandHandler(db);
-        var queries = new BlogQueryHandler(db);
 
         var article = string.Join(' ', Enumerable.Repeat("article", 1_000));
         var (created, createError) = await commands.CreateAsync(new CreateBlogCommand(
@@ -36,9 +35,6 @@ public sealed class DedicatedBlogServiceTests
 
         Assert.That(createError, Is.Empty);
         Assert.That(created, Is.Not.Null);
-
-        var search = await queries.SearchAsync(new SearchBlogsQuery("Development and Architecture", null, null, "reader-id"), CancellationToken.None);
-        Assert.That(search, Has.Length.EqualTo(1));
 
         var (updated, updateError) = await commands.UpdateAsync(new UpdateBlogCommand(
             created!.Id,
@@ -86,7 +82,7 @@ public sealed class DedicatedBlogServiceTests
     }
 
     [Test]
-    public async Task DedicatedBlogsEndpoints_ExposeHealthSearchAndAuthBoundaries()
+    public async Task DedicatedBlogsEndpoints_ExposeHealthAndAuthenticatedOwnerBoundary()
     {
         Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Testing");
         Environment.SetEnvironmentVariable("ConnectionStrings__Blogs", "Server=localhost;Database=unused");
@@ -98,7 +94,7 @@ public sealed class DedicatedBlogServiceTests
         using var client = factory.CreateClient();
 
         Assert.That((await client.GetAsync("/health")).StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That((await client.GetAsync("/api/v1.0/blogsite/blogs")).StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+        Assert.That((await client.GetAsync("/api/v1.0/blogsite/blogs")).StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
         Assert.That((await client.GetAsync("/api/v1.0/blogsite/user/getall")).StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
     }
 

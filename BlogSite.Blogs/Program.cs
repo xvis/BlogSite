@@ -25,6 +25,17 @@ public sealed class BlogsWebHost
         builder.Services.AddScoped<BlogCommandHandler>();
         builder.Services.AddScoped<BlogQueryHandler>();
         builder.Services.AddHostedService<SqlServerBackupService>();
+        var searchAddress = builder.Configuration["SearchService:BaseAddress"];
+        if (Uri.TryCreate(searchAddress, UriKind.Absolute, out var searchUri) &&
+            !string.IsNullOrWhiteSpace(builder.Configuration["Integration:EventKey"]))
+        {
+            builder.Services.AddHttpClient("SearchService", client =>
+            {
+                client.BaseAddress = searchUri;
+                client.Timeout = TimeSpan.FromSeconds(10);
+            });
+            builder.Services.AddHostedService<BlogSearchOutboxPublisher>();
+        }
         builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options => options.TokenValidationParameters = new TokenValidationParameters
             {

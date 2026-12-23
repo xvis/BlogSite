@@ -43,6 +43,7 @@ jobs:
         env:
           MSSQL_SA_PASSWORD: CI_LocalOnly_2026!Strong
           JWT_SIGNING_KEY: CI_Only_NotAProductionSecret_AtLeast32Bytes
+          BLOG_EVENT_KEY: CI_Only_EventSecret_AtLeast32Bytes_Long
         run: docker compose config --quiet
 
       - name: Upload .NET coverage results

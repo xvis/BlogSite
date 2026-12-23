@@ -8,4 +8,5 @@ public sealed class BlogChangeEvent
     public required string Payload { get; set; }
     public required string ActorUserId { get; set; }
     public DateTimeOffset OccurredAt { get; set; }
+    public DateTimeOffset? PublishedAt { get; set; }
 }

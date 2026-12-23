@@ -29,6 +29,8 @@ public sealed class BlogsDbContext(DbContextOptions<BlogsDbContext> options) : D
         changeEvent.Property(item => item.Payload).IsRequired();
         changeEvent.Property(item => item.ActorUserId).HasMaxLength(450).IsRequired();
         changeEvent.Property(item => item.OccurredAt).IsRequired();
+        changeEvent.Property(item => item.PublishedAt);
         changeEvent.HasIndex(item => new { item.BlogId, item.OccurredAt });
+        changeEvent.HasIndex(item => new { item.PublishedAt, item.Id });
     }
 }

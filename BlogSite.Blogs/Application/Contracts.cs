@@ -6,4 +6,3 @@ public sealed record BlogResponse(int Id, string Title, string Category, string 
 public sealed record CreateBlogCommand(string Title, string Category, string Article, string UserId, string UserName);
 public sealed record UpdateBlogCommand(int Id, string Title, string Category, string Article, string UserId);
 public sealed record DeleteBlogCommand(string Title, string UserId);
-public sealed record SearchBlogsQuery(string Category, DateTimeOffset? From, DateTimeOffset? To, string? CurrentUserId);

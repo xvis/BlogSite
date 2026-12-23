@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="BlogSite.Auth/BlogSite.Auth.csproj" />
   <Project Path="BlogSite.Blogs/BlogSite.Blogs.csproj" />
+  <Project Path="BlogSite.Search/BlogSite.Search.csproj" />
   <Project Path="BlogSite.Gateway/BlogSite.Gateway.csproj" />
   <Project Path="BlogSite.API.Tests/BlogSite.API.Tests.csproj" />
 </Solution>

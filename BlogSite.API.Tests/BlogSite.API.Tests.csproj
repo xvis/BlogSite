@@ -20,6 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="../BlogSite.Auth/BlogSite.Auth.csproj" />
     <ProjectReference Include="../BlogSite.Blogs/BlogSite.Blogs.csproj" />
+    <ProjectReference Include="../BlogSite.Search/BlogSite.Search.csproj" />
   </ItemGroup>
 
 </Project>
