@@ -1,4 +1,5 @@
-using BlogSite.API.Features.Blogs;
+using BlogSite.API.Features.Blogs.Contracts;
+using BlogSite.API.Features.Blogs.Validation;
 using NUnit.Framework;
 
 namespace BlogSite.API.Tests.Features.Blogs;

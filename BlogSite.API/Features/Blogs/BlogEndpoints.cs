@@ -1,5 +1,8 @@
 using BlogSite.API.Data;
 using BlogSite.API.Domain.Blogs;
+using BlogSite.API.Features.Blogs.Contracts;
+using BlogSite.API.Features.Blogs.Mapping;
+using BlogSite.API.Features.Blogs.Validation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -293,33 +296,4 @@ public static class BlogEndpoints
 
         return Results.Ok(results.Select(BlogResponseFactory.Create).ToArray());
     }
-}
-
-public sealed record BlogSearchResponse(
-    int Id,
-    string Title,
-    string Category,
-    string Article,
-    string AuthorName,
-    DateTimeOffset CreatedAt);
-
-public sealed record UpdateBlogRequest(string? Title, string? Category, string? Article);
-
-public sealed record BlogEventPayload(
-    string Title,
-    string Category,
-    string Article,
-    string AuthorName,
-    string? AuthorUserId,
-    DateTimeOffset CreatedAt);
-
-public static class BlogResponseFactory
-{
-    public static BlogSearchResponse Create(Blog blog) => new(
-        blog.Id,
-        blog.Title,
-        blog.Category,
-        blog.Article,
-        blog.AuthorName,
-        blog.CreatedAt);
 }

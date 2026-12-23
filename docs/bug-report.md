@@ -14,8 +14,8 @@ Last verified: 23 December 2026
 
 ## Verification results
 
-- .NET solution and integration/unit tests: **27 passed, 0 failed**.
-- API application-source line coverage: **84.25%** (generated migration/build files excluded).
+- .NET solution and integration/unit tests: **32 passed, 0 failed**.
+- API application-source line coverage: **85.82%** (generated migration/build files excluded).
 - Angular tests: **27 passed, 0 failed** across 10 test files, including component/unit and `HttpTestingController` API integration-style tests.
 - Angular production build: **passed**.
 - Docker Compose configuration validation: **passed**.

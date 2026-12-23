@@ -2,6 +2,8 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using BlogSite.API.Domain.Users;
+using BlogSite.API.Features.Auth.Contracts;
+using BlogSite.API.Features.Auth.Validation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -96,44 +98,5 @@ public static class AuthEndpoints
             signingCredentials: credentials);
 
         return Results.Ok(new LoginResponse(new JwtSecurityTokenHandler().WriteToken(token), expiresAt));
-    }
-}
-
-public sealed record RegisterRequest(string? UserName, string? Email, string? Password);
-
-public sealed record RegistrationResponse(string Id, string UserName, string Email);
-
-public sealed record LoginRequest(string? Email, string? Password);
-
-public sealed record LoginResponse(string AccessToken, DateTime ExpiresAtUtc);
-
-public static class RegistrationValidator
-{
-    public static Dictionary<string, string[]> Validate(RegisterRequest request)
-    {
-        var errors = new Dictionary<string, string[]>();
-
-        if (string.IsNullOrWhiteSpace(request.UserName))
-        {
-            errors[nameof(request.UserName)] = ["User name is required."];
-        }
-
-        if (string.IsNullOrWhiteSpace(request.Email)
-            || !request.Email.Contains('@')
-            || !request.Email.EndsWith(".com", StringComparison.OrdinalIgnoreCase))
-        {
-            errors[nameof(request.Email)] = ["Enter a valid email address ending in .com."];
-        }
-
-        if (string.IsNullOrWhiteSpace(request.Password)
-            || request.Password.Length < 8
-            || !request.Password.Any(char.IsLetter)
-            || !request.Password.Any(char.IsDigit)
-            || request.Password.Any(character => !char.IsLetterOrDigit(character)))
-        {
-            errors[nameof(request.Password)] = ["Password must be at least 8 alphanumeric characters and contain both letters and digits."];
-        }
-
-        return errors;
     }
 }

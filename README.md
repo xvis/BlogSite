@@ -44,6 +44,18 @@ The gateway exposes the API under `/api/v1.0/blogsite`:
 
 Identity and Blogs are separate service instances and use separate SQL Server databases. Blog create/update/delete commands append immutable snapshot events to `BlogChangeEvents` in the same database transaction as the current blog read projection. The YARP gateway is their common entry point; no cross-database user joins are used.
 
+## Backend structure
+
+The backend follows a practical layered and feature-oriented layout that maps to the supplied architecture:
+
+- `BlogSite.Gateway` is the common YARP entry point and routes requests to the Auth and Blogs service instances.
+- `BlogSite.API/Api` contains service-role configuration, dependency-registration/composition extensions, and HTTP middleware.
+- `BlogSite.API/Features/Auth` groups auth endpoints, request/response contracts, and registration validation; `Features/Blogs` groups blog endpoints, contracts, validation, and response mapping.
+- `BlogSite.API/Domain` contains domain entities; `Infrastructure/Persistence` contains EF Core mappings; `Infrastructure` contains SQL backup operations and structured logging.
+- `BlogSite.API/Migrations` contains EF-generated schema history; `BlogSite.API.Tests` contains API integration tests and focused unit tests.
+
+The Auth and Blogs services are separately deployed and have separate database connections, as shown in the diagrams. They currently share the `BlogSite.API` project/assembly and one DbContext type, with service-role configuration limiting the endpoints each instance exposes. For larger-scale independent ownership and release cycles, split these into dedicated Auth and Blogs API/Infrastructure projects with service-specific DbContexts and migration sets; that broader project-level decomposition is not part of this source-organization refactor.
+
 ## Tests, coverage, and quality checks
 
 ```sh
