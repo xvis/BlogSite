@@ -22,7 +22,7 @@ jobs:
       - name: Restore and test .NET services
         run: dotnet test BlogSite.slnx --settings coverlet.runsettings --collect:"XPlat Code Coverage"
 
-      - name: Enforce API coverage threshold
+      - name: Enforce backend coverage threshold
         run: python3 scripts/check_coverage.py
 
       - name: Set up Node.js 22

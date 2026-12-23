@@ -1,32 +1,32 @@
 # BlogSite
 
-BlogSite is an assessment implementation using .NET 10, SQL Server 2022, Angular 22, and a YARP API gateway. The gateway routes to separately deployed Identity and Blogs API service instances, each with its own SQL Server database.
+BlogSite is an assessment implementation using .NET 10, SQL Server 2022, Angular 22, and a YARP API gateway. The Angular SPA sends requests through the gateway to independently deployed Auth and Blogs APIs. Each service has its own container, EF Core `DbContext`, migrations, and logical SQL Server database. The two databases currently run on one SQL Server instance in Docker Compose.
 
 ## Run the complete container stack
 
 Prerequisites: Docker Desktop with Compose and a copy of `.env.example` named `.env`.
 
 1. Replace the local SQL password and JWT signing key in `.env` with unique random values. The JWT key must contain at least 32 bytes.
-2. From the repository root, build and start SQL Server, the API, gateway, and Angular web app:
+2. From the repository root, build and start SQL Server, the Auth and Blogs services, the gateway, and the Angular web app:
 
    ```sh
    docker compose up --build -d
    ```
 
-   Each API service applies pending EF migrations to its own database at startup. The site is at `http://localhost:4200`, the gateway is at `http://localhost:5080`, and the service OpenAPI documents are at `http://localhost:5080/openapi/auth/v1.json` and `http://localhost:5080/openapi/blogs/v1.json`.
+   The services apply their own pending EF migrations at startup. The site is at `http://localhost:4200`, the gateway is at `http://localhost:5080`, and the service OpenAPI documents are available at `http://localhost:5080/openapi/auth/v1.json` and `http://localhost:5080/openapi/blogs/v1.json`.
 
-3. Stop the stack with `docker compose down`. The SQL data and generated backups use persistent volumes. Removing them with `docker compose down -v` permanently deletes both.
+3. Stop the stack with `docker compose down`. SQL data and generated backups use persistent volumes. Removing them with `docker compose down -v` permanently deletes both.
 
-The SQL Server backup worker checks every five minutes. Once the blog count reaches 10,000, it makes a SQL Server full backup at most once per 24 hours in the mounted backup volume. In Compose, backup files are in the SQL Server container at `/var/opt/mssql/backups`.
+The Blogs service checks every five minutes whether the database has reached 10,000 blogs and, if so, creates a SQL Server full backup no more than once per 24 hours. In Compose, backup files are stored in the shared volume mounted at `/var/opt/mssql/backups`.
 
 ## Local development
 
 Prerequisites: .NET 10 SDK, Node.js 22, npm, and Docker Desktop.
 
-1. Start only SQL Server with `docker compose up -d sqlserver`.
-2. Set `ConnectionStrings:Identity` and `ConnectionStrings:Blogs` to separate SQL Server databases, set the shared JWT signing key/issuer/audience in User Secrets, and set `DatabaseBackup:Directory` to `/var/opt/mssql/backups` if the local SQL Server container should perform scheduled backups. Start one API process with `dotnet run --launch-profile http` for Auth at `http://localhost:5184`; start another with `dotnet run --launch-profile blogs` for Blogs at `http://localhost:5185`. The profiles set the service role. Set `Jwt:Issuer=BlogSite.API` and `Jwt:Audience=BlogSite.Web`. Pending migrations apply when each service starts.
-3. Run the gateway from the repository root with `dotnet run --project BlogSite.Gateway`. It listens on `http://localhost:5080` and proxies identity and blog routes to their respective local service ports.
-4. Run the frontend with `cd BlogSite.Web && npm ci && npm start`. Angular proxies `/api` requests through the gateway. The development app listens on `http://localhost:4200`.
+1. Start SQL Server with `docker compose up -d sqlserver`.
+2. Configure `ConnectionStrings:Identity` and `ConnectionStrings:Blogs` to point to separate databases, and set the same `Jwt:Key`, `Jwt:Issuer`, and `Jwt:Audience` for both API services. Do not commit secrets. Start Auth with `dotnet run --project BlogSite.Auth` and Blogs with `dotnet run --project BlogSite.Blogs`; set `ASPNETCORE_URLS` to distinct local ports (for example, `http://localhost:5184` and `http://localhost:5185`). Each service applies its own migrations on startup. Set `DatabaseBackup:Directory` for Blogs only if SQL Server backups are needed locally.
+3. Run the gateway with `dotnet run --project BlogSite.Gateway`. Its default local destinations are Auth at `http://localhost:5184` and Blogs at `http://localhost:5185`; it listens on `http://localhost:5080`.
+4. Run the frontend with `cd BlogSite.Web && npm ci && npm start`. The Angular development app listens on `http://localhost:4200` and proxies `/api` requests through the gateway.
 
 For containerized deployment, set `MSSQL_SA_PASSWORD` and `JWT_SIGNING_KEY` as environment variables or in an untracked local `.env`. Never commit credentials.
 
@@ -42,19 +42,17 @@ The gateway exposes the API under `/api/v1.0/blogsite`:
 - `PUT /user/blogs/update/{id}` updates only a blog owned by the authenticated user and enforces the same content validation.
 - `GET /blogs?category=...&from=...&to=...` searches by category and optional inclusive date bounds. `GET /blogs/info/{category}` and `GET /blogs/get/{category}/{durationFromRange}/{durationToRange}` are also supported.
 
-Identity and Blogs are separate service instances and use separate SQL Server databases. Blog create/update/delete commands append immutable snapshot events to `BlogChangeEvents` in the same database transaction as the current blog read projection. The YARP gateway is their common entry point; no cross-database user joins are used.
+Blog create, update, and delete commands append immutable event snapshots to `BlogChangeEvents` in the same database transaction as the current blog data. This is an event history alongside a current-state read model; event replay/rebuilding is not implemented. The Auth service issues JWTs, and Blogs validates them using the shared signing configuration; there are no cross-database user joins.
 
 ## Backend structure
 
-The backend follows a practical layered and feature-oriented layout that maps to the supplied architecture:
+- `BlogSite.Web` — Angular single-page client.
+- `BlogSite.Gateway` — YARP common gateway, rate limiting, CORS, and routing to service clusters.
+- `BlogSite.Auth` — user registration/login, JWT issuance, Identity persistence, health endpoints, OpenAPI, and its own migrations.
+- `BlogSite.Blogs` — blog queries and commands, ownership checks, event snapshots, backup worker, health endpoints, OpenAPI, and its own migrations.
+- `BlogSite.API.Tests` — backend unit and integration tests, including a workflow that obtains a token from Auth and uses it against Blogs.
 
-- `BlogSite.Gateway` is the common YARP entry point and routes requests to the Auth and Blogs service instances.
-- `BlogSite.API/Api` contains service-role configuration, dependency-registration/composition extensions, and HTTP middleware.
-- `BlogSite.API/Features/Auth` groups auth endpoints, request/response contracts, and registration validation; `Features/Blogs` groups blog endpoints, contracts, validation, and response mapping.
-- `BlogSite.API/Domain` contains domain entities; `Infrastructure/Persistence` contains EF Core mappings; `Infrastructure` contains SQL backup operations and structured logging.
-- `BlogSite.API/Migrations` contains EF-generated schema history; `BlogSite.API.Tests` contains API integration tests and focused unit tests.
-
-The Auth and Blogs services are separately deployed and have separate database connections, as shown in the diagrams. They currently share the `BlogSite.API` project/assembly and one DbContext type, with service-role configuration limiting the endpoints each instance exposes. For larger-scale independent ownership and release cycles, split these into dedicated Auth and Blogs API/Infrastructure projects with service-specific DbContexts and migration sets; that broader project-level decomposition is not part of this source-organization refactor.
+Each microservice is an independently buildable and deployable project with its own container definition and database context. SQL Server is shared as infrastructure in the current Compose setup, while Auth and Blogs use distinct logical databases. The diagram's third microservice is not represented because the assessment implementation currently has two bounded services: Auth and Blogs.
 
 ## Tests, coverage, and quality checks
 
@@ -64,6 +62,6 @@ python3 scripts/check_coverage.py
 cd BlogSite.Web && npm test -- --no-watch && npm run build
 ```
 
-Coverage excludes generated EF migration files and compiler-generated build output; CI fails if the remaining API source line coverage is below 80%. The GitHub Actions workflow runs backend/frontend tests, the Angular production build, coverage enforcement, and Compose configuration validation.
+Coverage excludes generated EF migration files and compiler-generated build output; CI enforces an 80% backend line-coverage threshold. The GitHub Actions workflow runs backend tests, frontend tests/build, coverage enforcement, and Compose configuration validation.
 
-See [the bug and verification report](docs/bug-report.md) for implemented fixes and the latest local validation results.
+See [the bug and verification report](docs/bug-report.md) for implemented fixes and local validation notes.

@@ -1,4 +1,4 @@
-using BlogSite.API.Infrastructure;
+using BlogSite.Blogs.Infrastructure;
 using NUnit.Framework;
 
 namespace BlogSite.API.Tests.Infrastructure;
