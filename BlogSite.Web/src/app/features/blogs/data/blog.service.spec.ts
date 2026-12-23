@@ -41,17 +41,13 @@ describe('BlogService', () => {
   });
 
   it('sends authenticated requests for the current user blogs', () => {
-    sessionStorage.setItem('blogsite.accessToken', 'test-token');
     service.getMyBlogs().subscribe();
 
     const request = http.expectOne('/api/v1.0/blogsite/user/getall');
-    expect(request.request.headers.get('Authorization')).toBe('Bearer test-token');
     request.flush([]);
-    sessionStorage.removeItem('blogsite.accessToken');
   });
 
   it('updates a blog using the authenticated PUT endpoint', () => {
-    sessionStorage.setItem('blogsite.accessToken', 'test-token');
     const blog: Blog = {
       id: 8,
       title: 'Thoughtful writing about software systems',
@@ -66,8 +62,23 @@ describe('BlogService', () => {
     const request = http.expectOne('/api/v1.0/blogsite/user/blogs/update/8');
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({ title: blog.title, category: blog.category, article: blog.article });
-    expect(request.request.headers.get('Authorization')).toBe('Bearer test-token');
     request.flush(blog);
-    sessionStorage.removeItem('blogsite.accessToken');
+  });
+
+  it('creates a blog through the user API', () => {
+    service.createBlog('A thoughtful blog title', 'Development and Architecture', 'A long article body').subscribe();
+
+    const request = http.expectOne('/api/v1.0/blogsite/user/blogs/add/A%20thoughtful%20blog%20title');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ category: 'Development and Architecture', article: 'A long article body' });
+    request.flush({});
+  });
+
+  it('deletes a blog by its encoded title', () => {
+    service.deleteMyBlog('A thoughtful blog title').subscribe();
+
+    const request = http.expectOne('/api/v1.0/blogsite/user/delete/A%20thoughtful%20blog%20title');
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
   });
 });

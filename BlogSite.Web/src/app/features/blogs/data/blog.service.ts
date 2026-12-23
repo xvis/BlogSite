@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Blog } from './blog.model';
 
@@ -10,21 +10,19 @@ export class BlogService {
   private readonly userApiUrl = '/api/v1.0/blogsite/user';
 
   getMyBlogs(): Observable<Blog[]> {
-    return this.http.get<Blog[]>(`${this.userApiUrl}/getall`, { headers: this.authHeaders() });
+    return this.http.get<Blog[]>(`${this.userApiUrl}/getall`);
   }
 
   createBlog(title: string, category: string, article: string): Observable<Blog> {
     return this.http.post<Blog>(
       `${this.userApiUrl}/blogs/add/${encodeURIComponent(title)}`,
       { category, article },
-      { headers: this.authHeaders() },
     );
   }
 
   deleteMyBlog(title: string): Observable<void> {
     return this.http.delete<void>(
       `${this.userApiUrl}/delete/${encodeURIComponent(title)}`,
-      { headers: this.authHeaders() },
     );
   }
 
@@ -32,7 +30,6 @@ export class BlogService {
     return this.http.put<Blog>(
       `${this.userApiUrl}/blogs/update/${blog.id}`,
       { title: blog.title, category: blog.category, article: blog.article },
-      { headers: this.authHeaders() },
     );
   }
 
@@ -47,10 +44,5 @@ export class BlogService {
     }
 
     return this.http.get<Blog[]>(this.apiUrl, { params });
-  }
-
-  private authHeaders(): HttpHeaders {
-    const token = sessionStorage.getItem('blogsite.accessToken');
-    return new HttpHeaders(token ? { Authorization: `Bearer ${token}` } : {});
   }
 }

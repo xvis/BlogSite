@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { BlogSearchPage } from './blog-search-page';
 
-describe('App', () => {
+describe('BlogSearchPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [BlogSearchPage],

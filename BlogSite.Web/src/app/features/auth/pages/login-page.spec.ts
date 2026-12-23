@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
-import { AuthService } from './auth.service';
+import { AuthService } from '../data/auth.service';
 import { LoginPage } from './login-page';
 
 describe('LoginPage', () => {

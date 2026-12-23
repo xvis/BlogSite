@@ -1,13 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { BlogService } from './blog.service';
-import { Blog } from './blog.model';
+import { BlogService } from '../data/blog.service';
+import { Blog } from '../data/blog.model';
 
 @Component({
   imports: [DatePipe, ReactiveFormsModule],
   selector: 'app-blog-search-page',
-  styleUrl: './app.scss',
+  styleUrl: './blog-search-page.scss',
   templateUrl: './blog-search-page.html',
 })
 export class BlogSearchPage {

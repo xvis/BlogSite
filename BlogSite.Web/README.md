@@ -1,59 +1,22 @@
-# BlogSiteWeb
+# BlogSite Web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+Angular single-page frontend for BlogSite.
 
-## Development server
+## Structure
 
-To start a local development server, run:
+- `src/app/core/` contains cross-cutting authentication behavior: session state, route guard, and bearer-token interceptor.
+- `src/app/features/auth/` contains registration and login screens and the authentication API service.
+- `src/app/features/blogs/` contains blog search, creation, and management screens, plus the blog model and API service.
+- `src/app/features/home/` contains the home screen.
+- `src/app/app.routes.ts` wires feature screens to application routes; protected routes use the shared auth guard.
+- `src/styles.scss` contains global styles; page-specific HTML/SCSS stays next to its page component.
 
-```bash
-ng serve
-```
+Feature components depend on injectable services for API operations. Authentication token persistence and request decoration are centralized, rather than duplicated in each screen or API service.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Development and build
 
-## Code scaffolding
+From this directory, run `npm start` to start the development server, `npm test -- --watch=false` to execute tests once, or `npm run build` for a production build.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Frontend verification
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Vitest component/unit tests cover login, registration, blog creation, route protection, and auth-session behavior. `HttpTestingController` tests verify the authentication and blog API requests, while interceptor tests check that bearer credentials are only attached to API requests. End-to-end browser tests are not currently configured; they require selecting and adding a browser automation framework.

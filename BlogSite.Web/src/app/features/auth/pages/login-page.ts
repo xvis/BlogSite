@@ -2,7 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from './auth.service';
+import { AuthService } from '../data/auth.service';
+import { AuthSessionService } from '../../../core/auth/auth-session.service';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -13,6 +14,7 @@ import { AuthService } from './auth.service';
 export class LoginPage {
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly authSession = inject(AuthSessionService);
   private readonly router = inject(Router);
 
   protected readonly isSubmitting = signal(false);
@@ -38,7 +40,7 @@ export class LoginPage {
     this.isSubmitting.set(true);
     this.authService.login(this.loginForm.getRawValue()).subscribe({
       next: (response) => {
-        sessionStorage.setItem('blogsite.accessToken', response.accessToken);
+        this.authSession.establish(response.accessToken);
         this.isSubmitting.set(false);
         void this.router.navigateByUrl('/my-blogs');
       },

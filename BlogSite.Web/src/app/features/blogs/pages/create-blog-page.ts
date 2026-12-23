@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { BlogService } from './blog.service';
+import { BlogService } from '../data/blog.service';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -24,12 +24,6 @@ export class CreateBlogPage {
     category: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(100)]],
     article: ['', [Validators.required]],
   });
-
-  constructor() {
-    if (!sessionStorage.getItem('blogsite.accessToken')) {
-      void this.router.navigateByUrl('/login');
-    }
-  }
 
   protected updateWordCount(article: string): void {
     this.wordCount.set(article.trim() ? article.trim().split(/\s+/).length : 0);

@@ -2,8 +2,9 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Blog } from './blog.model';
-import { BlogService } from './blog.service';
+import { Blog } from '../data/blog.model';
+import { BlogService } from '../data/blog.service';
+import { AuthSessionService } from '../../../core/auth/auth-session.service';
 
 @Component({
   imports: [DatePipe, RouterLink],
@@ -13,6 +14,7 @@ import { BlogService } from './blog.service';
 })
 export class MyBlogsPage implements OnInit {
   private readonly blogService = inject(BlogService);
+  private readonly authSession = inject(AuthSessionService);
   private readonly router = inject(Router);
 
   protected readonly blogs = signal<Blog[]>([]);
@@ -21,11 +23,6 @@ export class MyBlogsPage implements OnInit {
   protected readonly deletingTitle = signal('');
 
   ngOnInit(): void {
-    if (!sessionStorage.getItem('blogsite.accessToken')) {
-      void this.router.navigateByUrl('/login');
-      return;
-    }
-
     this.loadBlogs();
   }
 
@@ -63,7 +60,7 @@ export class MyBlogsPage implements OnInit {
   }
 
   protected logout(): void {
-    sessionStorage.removeItem('blogsite.accessToken');
+    this.authSession.clear();
     void this.router.navigateByUrl('/');
   }
 }
